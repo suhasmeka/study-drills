@@ -1,6 +1,10 @@
 import json
 import random
-questions = json.load(open("questions.json"))
+from extract import extract_text
+from generate import generate_questions
+#generates questions from the text.
+text = extract_text("Midterm_1.pdf")
+questions = generate_questions(text, count=10)
 random.shuffle(questions)
 #checks topics and picks the topics from the json file
 topic = input("Enter a topic: ")
