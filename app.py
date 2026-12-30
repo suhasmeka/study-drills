@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request
 from extract import extract_text
 from generate import generate_questions
@@ -25,6 +26,7 @@ def generate():
             continue
         pdf.save("upload.pdf")
         all_text += extract_text("upload.pdf") + "\n"
+        os.remove("upload.pdf")
     if not all_text:
         return "<h1>No valid PDF uploaded</h1>"
     questions = generate_questions(all_text, count)
