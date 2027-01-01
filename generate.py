@@ -4,6 +4,7 @@ import json
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from providers import ask_ai
 
 
 def fix_backslashes(raw):
@@ -12,8 +13,6 @@ def fix_backslashes(raw):
 
 
 def generate_questions(text,count):
-    load_dotenv()
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     prompt = f"""You are an expert tutor generating practice questions from study material. Generate exactly {count} practice questions.
 
 WHAT TO ASK ABOUT:
@@ -48,11 +47,7 @@ OUTPUT:
         {text}
 
         """
-    response = client.models.generate_content(
-        model = "gemini-3.5-flash-lite",
-        contents = prompt,
-    )
-    raw = response.text
+    raw = ask_ai(prompt)
     raw = raw[raw.find("["):raw.rfind("]") + 1]
     raw = fix_backslashes(raw)
     data = json.loads(raw)
@@ -62,23 +57,33 @@ OUTPUT:
     return data
 
 def generate_from_image(image_path, count):
+    import base64
+    from openai import OpenAI
     load_dotenv()
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+    if os.getenv("GROQ_API_KEY"):
+        client = OpenAI(api_key=os.getenv("GROQ_API_KEY"), base_url="https://api.groq.com/openai/v1")
+        model = os.getenv("GROQ_VISION_MODEL")
+    else:
+        client = OpenAI(api_key=os.getenv("OPENROUTER_API_KEY"), base_url="https://openrouter.ai/api/v1")
+        model = os.getenv("OPENROUTER_VISION_MODEL")
+
     with open(image_path, "rb") as f:
-        image_bytes = f.read()
-    prompt = f"Read this image of study material, handwritten or printed. Generate {count} practice questions about the subject matter only, never course logistics like grading or schedules. Mix easy, medium, hard. Substantial word problems where possible. Use LaTeX for math wrapped in \\( and \\). Return ONLY a JSON list, each item with keys topics (single string), prompt, answer."
+        image = base64.b64encode(f.read()).decode()
     mime = "image/png" if image_path.endswith(".png") else "image/jpeg"
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=[
-            types.Part.from_bytes(data=image_bytes, mime_type=mime),
-            prompt,
-        ],
+    prompt = f"Read these study notes. Generate {count} practice questions about the subject matter only. Use LaTeX for math wrapped in \\( and \\). Return ONLY a JSON list, each item with keys topics (single string), prompt, answer."
+
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{image}"}},
+        ]}],
     )
-    raw = response.text
+    raw = response.choices[0].message.content
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
     raw = raw[raw.find("["):raw.rfind("]") + 1]
-    raw = fix_backslashes(raw)
-    data = json.loads(raw)
+    data = json.loads(fix_backslashes(raw))
     for q in data:
         if isinstance(q["topics"], list):
             q["topics"] = q["topics"][0]

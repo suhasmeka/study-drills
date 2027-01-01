@@ -3,3 +3,4 @@ extracted.txt
 .venv/
 __pycache__/
 .env
+.venv-1/
