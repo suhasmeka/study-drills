@@ -28,12 +28,10 @@ GROQ_API_KEY=
 GROQ_MODEL=
 GROQ_VISION_MODEL=
 
-OPENROUTER_API_KEY=
-OPENROUTER_MODEL=
-OPENROUTER_VISION_MODEL=
+
 ```
 
-Get keys from [Groq](https://console.groq.com/keys), [OpenRouter](https://openrouter.ai/keys), or [Google AI Studio](https://aistudio.google.com). Never share or commit your `.env` file.
+Get keys from [Groq](https://console.groq.com/keys),  or [Google AI Studio](https://aistudio.google.com). Never share or commit your `.env` file.
 
 ## Run
 
