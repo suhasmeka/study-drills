@@ -1,4 +1,5 @@
 import os
+import uuid
 from flask import Flask, request
 from extract import extract_text
 from generate import generate_questions, generate_from_image, generate_from_pdf
@@ -8,6 +9,7 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return """
+    <link rel="stylesheet" href="/static/style.css">
     <h1>Study Drills</h1>
     <p>Upload PDFs or photos of handwritten notes to generate practice questions.</p>
     <form action="/generate" method="post" enctype="multipart/form-data">
@@ -28,14 +30,15 @@ def generate():
             continue
         name = f.filename.lower()
         if name.endswith(".pdf"):
-            f.save("upload.pdf")
-            text = extract_text("upload.pdf")
+            path = f"upload_{uuid.uuid4().hex}.pdf"
+            f.save(path)
+            text = extract_text(path)
             if text.strip():
                 all_text += text + "\n"
             else:
-                questions += generate_from_pdf("upload.pdf", count)
-            if os.path.exists("upload.pdf"):
-                os.remove("upload.pdf")
+                questions += generate_from_pdf(path, count)
+            if os.path.exists(path):
+                os.remove(path)
         elif name.endswith((".jpg", ".jpeg", ".png")):
             ext = ".png" if name.endswith(".png") else ".jpg"
             f.save("upload" + ext)
@@ -47,15 +50,24 @@ def generate():
     if not questions:
         return "<h1>No valid files uploaded</h1><a href='/'>Back</a>"
     html = """
+    <link rel="stylesheet" href="/static/style.css?v=2">
     <script>
-    window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']] } };
+    window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)'], ['$', '$']] } };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <h1>Your Questions</h1>
     """
     for q in questions:
-        html += f"<p><b>{q['topics']}:</b> {q['prompt']}<br>Answer: {q['answer']}</p>"
-    html += "<a href='/'>Generate more</a>"
+                html += f"""
+        <div class="card">
+            <div class="topic">{q['topics']}</div>
+            <div>{q['prompt']}</div>
+            <details>
+                <summary>Show answer</summary>
+                <p>{q['answer']}</p>
+            </details>
+        </div>
+        """
     return html
 
 if __name__ == "__main__":

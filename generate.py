@@ -1,8 +1,15 @@
 import os
+import re
 import json
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
+
+def fix_backslashes(raw):
+    # keep \\ and \" as they are, double any backslash that's alone
+    return re.sub(r'\\(["\\])|\\', lambda m: m.group(0) if m.group(1) else "\\\\", raw)
+
 
 def generate_questions(text,count):
     load_dotenv()
@@ -47,7 +54,7 @@ OUTPUT:
     )
     raw = response.text
     raw = raw[raw.find("["):raw.rfind("]") + 1]
-    raw = raw.replace("\\", "\\\\").replace('\\\\"', '\\"')
+    raw = fix_backslashes(raw)
     data = json.loads(raw)
     for q in data:
         if isinstance(q["topics"], list):
@@ -60,16 +67,17 @@ def generate_from_image(image_path, count):
     with open(image_path, "rb") as f:
         image_bytes = f.read()
     prompt = f"Read this image of study material, handwritten or printed. Generate {count} practice questions about the subject matter only, never course logistics like grading or schedules. Mix easy, medium, hard. Substantial word problems where possible. Use LaTeX for math wrapped in \\( and \\). Return ONLY a JSON list, each item with keys topics (single string), prompt, answer."
+    mime = "image/png" if image_path.endswith(".png") else "image/jpeg"
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=[
-            types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
+            types.Part.from_bytes(data=image_bytes, mime_type=mime),
             prompt,
         ],
     )
     raw = response.text
     raw = raw[raw.find("["):raw.rfind("]") + 1]
-    raw = raw.replace("\\", "\\\\").replace('\\\\"', '\\"')
+    raw = fix_backslashes(raw)
     data = json.loads(raw)
     for q in data:
         if isinstance(q["topics"], list):
@@ -91,7 +99,7 @@ def generate_from_pdf(pdf_path, count):
     )
     raw = response.text
     raw = raw[raw.find("["):raw.rfind("]") + 1]
-    raw = raw.replace("\\", "\\\\").replace('\\\\"', '\\"')
+    raw = fix_backslashes(raw)
     data = json.loads(raw)
     for q in data:
         if isinstance(q["topics"], list):
