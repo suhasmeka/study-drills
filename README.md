@@ -9,10 +9,12 @@ A small Flask app that turns your notes into practice questions. Upload typed PD
 
 ## ⚡ Quick start (Mac terminal only)
 
+You need Python 3 and a free Groq key. Typed PDFs and photos work with this setup; scanned PDFs also need a Gemini key.
+
 Paste these into Terminal, one line at a time:
 
 ```bash
-curl -L -o study-drills.zip https://github.com/suhasmeka/study-drills/archive/refs/heads/main.zip
+curl -L -o study-drills.zip https://github.com/USERNAME/study-drills/archive/refs/heads/main.zip
 unzip study-drills.zip
 cd study-drills-main
 bash run.sh
