@@ -58,7 +58,6 @@ You only need one to start. Each person uses their own key.
 | Service | Get a key | Handles |
 | --- | --- | --- |
 | Groq | https://console.groq.com/keys | Typed PDFs, photos |
-| OpenRouter | https://openrouter.ai/keys | Typed PDFs, photos |
 | Gemini | https://aistudio.google.com | Typed and scanned PDFs |
 
 ### 6. Create the `.env` file
@@ -72,9 +71,7 @@ GROQ_API_KEY=
 GROQ_MODEL=
 GROQ_VISION_MODEL=
 
-OPENROUTER_API_KEY=
-OPENROUTER_MODEL=
-OPENROUTER_VISION_MODEL=
+
 ```
 
 Leave unused lines empty and don't add spaces around `=`. Model names change, so copy current ones from the service's website. `MODEL` is for typed PDFs and `VISION_MODEL` is for photos.
