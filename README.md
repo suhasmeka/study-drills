@@ -12,7 +12,7 @@ A small Flask app that turns your notes into practice questions. Upload typed PD
 Paste these into Terminal, one line at a time:
 
 ```bash
-curl -L -o study-drills.zip https://github.com/USERNAME/study-drills/archive/refs/heads/main.zip
+curl -L -o study-drills.zip https://github.com/suhasmeka/study-drills/archive/refs/heads/main.zip
 unzip study-drills.zip
 cd study-drills-main
 bash run.sh
